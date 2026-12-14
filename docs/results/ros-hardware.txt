@@ -1,0 +1,12 @@
+Agent session 1
+data: 42
+data: 46
+data: 50
+imu_link builtin_interfaces.msg.Time(sec=1797219537, nanosec=473682433) geometry_msgs.msg.Vector3(x=-1.01008495, y=1.6671305, z=9.7281968) geometry_msgs.msg.Vector3(x=0.06305874587455514, y=-0.10459758207202018, z=-0.0380132711084365)
+imu_link builtin_interfaces.msg.Time(sec=1797219538, nanosec=515682433) geometry_msgs.msg.Vector3(x=-0.99047165, y=1.6671305, z=9.7674234) geometry_msgs.msg.Vector3(x=0.06382669074543264, y=-0.10459758207202018, z=-0.037716565135597464)
+Agent session 2
+data: 88
+data: 92
+data: 96
+imu_link builtin_interfaces.msg.Time(sec=1797219549, nanosec=13704322) geometry_msgs.msg.Vector3(x=-1.01008495, y=1.6475172, z=9.69877685) geometry_msgs.msg.Vector3(x=0.06337290513991412, y=-0.10337585159562414, z=-0.037262779530078935)
+imu_link builtin_interfaces.msg.Time(sec=1797219550, nanosec=59704322) geometry_msgs.msg.Vector3(x=-1.0198916, y=1.65732385, z=9.69877685) geometry_msgs.msg.Vector3(x=0.06291911953439558, y=-0.10506882097005864, z=-0.037716565135597464)

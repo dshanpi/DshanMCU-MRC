@@ -1,0 +1,10 @@
+/build/
+/vendor/
+/platforms/
+*.pack
+__pycache__/
+.venv/
+venv/
+windows-venv/
+*.pyc
+*.log

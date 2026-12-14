@@ -1,0 +1,5 @@
+ERROR:pyocd.target.pack.cmsis_pack:Could not locate SVD in CMSIS-Pack.
+ERROR:pyocd.coresight.discovery:Error probing AP#2: SWD/JTAG communication failure (WAIT ACK)
+SFDP, capacity, stage, SR1, bytes, mismatches, restored [1346651731, 16777216, 0, 0, 0, 0, 0]
+SFDP, capacity, stage, SR1, bytes, mismatches, restored [1346651731, 16777216, 4, 0, 4096, 0, 1]
+['0x4', '0x0', '0x0', '0x0', '0x411fd231', '0x48', '0x0', '0xff', '0x6a', '0x1', '0x0', '0x0', '0x1', '0x0', '0x0', '0x0', '0xef4018', '0x4f51e928', '0x4f51e928']

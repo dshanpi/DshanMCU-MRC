@@ -1,0 +1,38 @@
+Could not locate SVD in CMSIS-Pack.
+Error probing AP#2: SWD/JTAG communication failure (WAIT ACK)
+Invalid coresight component, cidr=0x5900d00
+Invalid coresight component, cidr=0x5900d00
+DAPLink CPU0 0x411FD231, verified 120012 bytes of application MRAM
+DShanMCU RA8T2 V1.0 | CPU0 FreeRTOS | UART2 115200 8N1
+tick=997 beat=1 keys=0 enc=FF IMU=6A OLED=00 ack=0 JEDEC=EF4018 PHY1=4F51E928 PHY2=4F51E928 drops=0
+ADC[0,1,4,5,6]=0,0,0,28998,52504 invalid=0x80000013 DRAM=0 checked=0 errors=0
+5V_nominal[mV]~5288 VREFraw=11973 I[mA, -1=invalid] M12=-1 M34=-1 BUS=-1
+A[mg]=-103,169,990 G[mdps]=3587,-5915,-2161 ST=3F n=1 err=0 CPU=100MHz CLK=5
+RS485-int=3 CAN-int=3,3 CANopen=0 PHY-link=0,0 RS485-wire=0 CAN-wire=0
+tick=3030 beat=9 keys=0 enc=FF IMU=6A OLED=00 ack=0 JEDEC=EF4018 PHY1=4F51E928 PHY2=4F51E928 drops=0
+ADC[0,1,4,5,6]=0,0,0,28994,52512 invalid=0x80000013 DRAM=0 checked=0 errors=0
+5V_nominal[mV]~5288 VREFraw=11997 I[mA, -1=invalid] M12=-1 M34=-1 BUS=-1
+A[mg]=-103,169,990 G[mdps]=3578,-5941,-2187 ST=3F n=9 err=0 CPU=100MHz CLK=5
+RS485-int=3 CAN-int=3,3 CANopen=0 PHY-link=1,1 RS485-wire=0 CAN-wire=0
+Hardware breakpoint board_sample hit at 0x0200072c
+DAC0 -> ADC0, ADC1 internal [3932, 8024, 16281, 24530, 32762, 41007, 49255, 57520, 61644] [3916, 8035, 16275, 24546, 32774, 41017, 49261, 57537, 61652]
+GPT quadrature enable mask, counts [15] [0, 0, 0, 0]
+PWM 1 period/high (cycles), direction [5033, 5033, 1284, 2474, 1, 2]
+PWM 2 period/high (cycles), direction [5033, 5033, 1284, 2474, 1, 2]
+PWM 3 period/high (cycles), direction [5033, 5033, 1284, 2474, 1, 2]
+PWM 4 period/high (cycles), direction [5033, 5033, 1284, 2474, 1, 2]
+PWM servo period/high (cycles), direction [2000023, 0, 149968, 0, 0, 0]
+CAN transceiver loop [3, 3]
+J1 RX levels 0xc006 0xc000 0xc006 0xc006 0x6 0xc006
+RS485 115200 8N1 CRC-16, valid frames per direction 160
+SDRAM stage/bytes/errors [7, 33554432, 0]
+SCI-int RS485-wire CAN0-int CAN1-int CAN0-phy CAN1-phy CAN-wire steps ERFL STS CANopen done
+0x3 0x3 0x3 0x3 0x3 0x3 0x0 0xc 0xc 0x0 0x0 0x2 0x80 0x0 0x6
+ADC stage/timeouts/scans [4, 0, 32] raw AN000/001/004/005/006 [0, 0, 0, 28962, 52488] calibration errors 0 invalid mask 0x80000013
+ADC0/1 signed internal self-diagnosis [0, -32768, 32767, 6, -32768, 32767]
+Vref raw, nominal 5V [mV], motor groups and bus [mA, -1 invalid] [12025, 5286, -1, -1, -1]
+IMU id, self-test, samples, read errors 0x6a 0x3f 32 0
+IMU self-test deltas (mg, mdps) [389, 422, 315, 376054, 423150, 407050]
+PHY IDs and BMSR 0x4f51e928 0x4f51e928 0x78ed 0x78ed
+NOR JEDEC 0xef4018 OLED ack 0 UART drops 0
+RTOS beats 32 35 fault/CFSR/HFSR [0, 0, 0]

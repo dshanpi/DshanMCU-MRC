@@ -1,0 +1,12 @@
+ERROR:pyocd.target.pack.cmsis_pack:Could not locate SVD in CMSIS-Pack.
+ERROR:pyocd.coresight.discovery:Error probing AP#2: SWD/JTAG communication failure (WAIT ACK)
+config 800c4400000000000000000000005d00
+prev ['0x2', '0x2']
+SII ffffffffffffffffffffffffffffffff
+prev ['0x2', '0x2']
+SII 800c4400000000000000000000005d00
+ESC 4 step=0x4 type=0xa0 DL=0x5a33 EEPROM=0x0 PDI=0x80 RAM=0x2000 errors=0x0 AL=0x1
+status 0x5a31 0x0
+ESC 5 step=0x0 type=0xa0 DL=0x5a33 EEPROM=0x0 PDI=0x80 RAM=0x2000 errors=0x0 AL=0x1
+prev ['0x2', '0x2']
+SII ffffffffffffffffffffffffffffffff

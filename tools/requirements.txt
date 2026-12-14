@@ -1,0 +1,4 @@
+pyocd==0.47.0
+intelhex==2.3.0
+pyelftools>=0.30
+pyserial==3.5
