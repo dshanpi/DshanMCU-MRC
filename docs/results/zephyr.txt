@@ -1,0 +1,18 @@
+ERROR:pyocd.target.pack.cmsis_pack:Could not locate SVD in CMSIS-Pack.
+ERROR:pyocd.coresight.discovery:Error probing AP#2: SWD/JTAG communication failure (WAIT ACK)
+*** Booting Zephyr OS build v4.4.0 ***
+DShanMCU MRC Zephyr UART2 CPUID=411fd231 clock=1000000000 Hz
+IIC0 LSM6DS3TR-C WHO_AM_I=6a
+MRC beat=0 ms=114 SW4=0
+gyro[mdps]=3596,-5967,-2100 accel[mg]=-102,169,996
+MRC beat=1 ms=1122 SW4=0
+gyro[mdps]=3578,-5950,-2082 accel[mg]=-103,170,996
+MRC beat=2 ms=2131 SW4=0
+gyro[mdps]=3605,-5950,-2143 accel[mg]=-103,170,997
+MRC beat=3 ms=3140 SW4=0
+gyro[mdps]=3640,-5932,-2065 accel[mg]=-104,169,997
+MRC beat=4 ms=4148 SW4=0
+gyro[mdps]=3613,-5915,-2073 accel[mg]=-103,170,997
+
+SRAM 1 SCKDIVCR ['0x32233432', '0x52220'] CFSR 0x0
+PC 0x2004f0e 0x200557b

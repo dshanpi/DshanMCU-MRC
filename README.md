@@ -1,62 +1,27 @@
-# DShanMCU-MRC · Micro ROS Center RA8T2
+# DShanMCU MRC · Zephyr 4.4.0
 
-适用于 DShanMCU-MRC V1.0 主板和 R7KA8T2LFLCAC 核心板。主分支提供 Cortex-M85 上的 FreeRTOS 板级诊断固件、micro-ROS 串口节点和 USBToolBox V2 / DAPLink 工具。首板验证以 USB 单独供电、无电机和舵机为条件。
+本分支的板级目录为 [ports/zephyr](ports/zephyr)。目标 mrc_ra8t2/r7ka8t2lflcac/cm85 使用 24 MHz 主晶振和 1 GHz M85。板端 UART2 115200 8N1、GPIO 和 IIC0 均通过实板启动验证，M33 未启用。P203 与 PD04 保持电机驱动待机。更多外设的 FreeRTOS 版本见 [主分支](https://github.com/dshanpi/DshanMCU-MRC)。
 
-[两块板的原理图和位号图](hardware/v1.0/) · [板间连接表](docs/connector-pins.csv) · [实测结果和限制](docs/bringup.md) · [接口与接线](docs/interfaces.md) · [串口与测试日志](docs/results/)
+## 构建和下载
 
-## 构建
-
-在 Ubuntu 24.04 上用 Arm GNU Toolchain 13.2.1 验证。脚本固定 CMSIS 6、Renesas FSP、FreeRTOS Kernel、micro_ros_arduino 和 TinyUSB 的 Git 提交。依赖按各自上游许可使用，下载需能访问 GitHub。
+使用 Ubuntu 24.04、GNU Arm Embedded 13.2.1、Python 3.12、west 1.5.0、Ninja、CMake 及 dtc。在仓库根目录执行以下命令。Zephyr 的 west 工作区与本仓库分开。
 
 ```sh
-sudo apt install git make gcc-arm-none-eabi libnewlib-arm-none-eabi python3-venv
-bash tools/bootstrap.sh
-make -C firmware -j4
+sudo apt install git gcc-arm-none-eabi libnewlib-arm-none-eabi device-tree-compiler python3-venv
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r tools/requirements.txt
-python tools/bench.py check-image
+pip install west==1.5.0 cmake ninja -r tools/requirements.txt
+export MRC=$PWD
+west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.4.0 ../mrc-west
+cd ../mrc-west
+west update --narrow hal_renesas cmsis_6
+pip install -r zephyr/scripts/requirements-base.txt
+export ZEPHYR_BASE=$PWD/zephyr
+export ZEPHYR_TOOLCHAIN_VARIANT=gnuarmemb GNUARMEMB_TOOLCHAIN_PATH=/usr
+west build -p always -b mrc_ra8t2/r7ka8t2lflcac/cm85 -d mrc-build "$MRC/ports/zephyr"
+python "$MRC/tools/zephyr_flash.py" mrc-build/zephyr/zephyr.elf --flash
 ```
 
-产物为 `build/ra8t2.elf` 和 `build/ra8t2.hex`，校验工具会交叉核对两者的地址、每段数据和复位向量。主分支使用内部 MRAM 的前 512 KiB，入口 0x02000000。外部 SDRAM 和 SPI NOR 不参与启动。
+下载步骤在接有 DAPLink 的主机执行，需要主分支说明中的 RA_DFP 6.7.0。仅适用于 R7KA8T2LFLCAC。烧录覆盖原应用及 UF2 引导器。上游 ELF 和 HEX 带选项区及 OTP 段。专用工具只提取 CPU0 代码 MRAM，校验向量和地址后输出 zephyr.app.hex。省略 --flash 可仅导出。请勿用未经筛选的 zephyr.hex 直接烧录。
 
-## 烧录与查看
-
-1. 断开负载和外部总线，USB1 供电。底板 J13 的 2、3、5 分别连接 GND、SWDIO、SWCLK。J13.4 是板端 TXD2，接工具箱 RX。J13.6 是板端 RXD2，接工具箱 TX。UART2 为 3.3 V、115200 8N1。不要并接两个电源。
-2. 在连接探针的主机上安装 Python 依赖，并从 [Arm Keil Renesas RA_DFP](https://www.keil.arm.com/packs/ra_dfp-renesas/) 取得 `tools/Renesas.RA_DFP.6.7.0.pack`，SHA256 为 `f25f50a1534e98afda0595f46241c701c701577fca0c52d6f44cdd67642efc49`。若编译在虚拟机内进行，复制同一批 ELF、HEX 到该主机的 build 目录。
-3. 核对丝印，松开 MD 再复位。烧录会覆盖已有应用。脚本禁用自动解锁，按扇区编程并逐段回读。J13 没有复位线，使用 SYSRESETREQ。
-
-```sh
-python tools/bench.py identify
-python tools/bench.py flash --target r7ka8t2lf
-python tools/verify_board.py --console COM81 --breakpoint
-python tools/usb_echo.py
-```
-
-COM81 换成实际串口，执行前关闭串口助手。调试可使用 `pyocd gdbserver --pack tools/Renesas.RA_DFP.6.7.0.pack -t r7ka8t2lf -f 2000000 -O auto_unlock=false -O reset_type=sysresetreq`，再用 `gdb-multiarch build/ra8t2.elf` 连接 `target remote localhost:3333`。可观察 board_status、analog、buses、dram、nor 和 encoder_count。
-
-**空片首烧**时若只枚举 RA USB Boot，使用 MCU 原生 USB 口进入 ROM 模式。在确认是空片后执行 `python tools/usb_boot.py --fresh --install`。仅支持 Type 6 的 R7KA8T2LFLCAC，拒绝覆盖不同的已有数据。先写主体，再写向量，全部回读。释放 MD、按 RST 后再用 SWD。
-
-## 串口命令与 ROS 2
-
-上电打印检测结果。发送单个小写 `b` 短鸣，发送 `r` 后切到 micro-ROS 二进制模式，复位恢复文本。Linux 可直接先向 UART2 发送 r，再运行 `bash tools/agent.sh /dev/ttyUSB0`。默认使用 Docker 镜像 microros/micro-ros-agent:jazzy，可通过 AGENT_IMAGE 覆盖。ROS 2 Jazzy 端执行
-
-```sh
-ros2 topic echo --qos-reliability best_effort /ra8t2/heartbeat
-ros2 topic echo --qos-reliability best_effort /ra8t2/imu/data_raw
-```
-
-传感器坐标为 imu_link。角速度和加速度分别用 rad/s 和 m/s²，未做姿态融合或静态标定。串口诊断为低速轮询。USB CDC 使用 TinyUSB 示例 VID/PID，仅供开发测试。
-
-## 隔离台架
-
-各测试均需单独指定。J1 和 J2 分别在各自插座内 1↔3、2↔4，禁止与在线总线并接。PWM 测试时拔掉电机和舵机，保持仅 USB 供电。SDRAM 测试会覆盖整个外部 RAM。
-
-```sh
-python tools/verify_board.py --reset --rs485 --repeat 10
-python tools/verify_board.py --reset --can-phy --can-wiring
-python tools/verify_board.py --reset --can --repeat 10
-python tools/verify_board.py --reset --pwm --sdram
-```
-
-更多引脚、测试命令和故障边界见 [实测记录](docs/bringup.md)。
+[实测日志](docs/results/zephyr.txt) 中可见 M85 CPUID、时钟、SW4 状态、WHO_AM_I 0x6A 以及连续的六轴数据。P410/P409 由硬件 IIC0 以 100 kHz 访问 LSM6DS3TR-C。传感器配置为 104 Hz，示例约每秒取一组数据。SW4 按压、指示灯外观和其它外设仍需在对应场景验证。

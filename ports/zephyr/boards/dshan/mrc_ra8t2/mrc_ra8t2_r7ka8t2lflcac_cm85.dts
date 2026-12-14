@@ -1,0 +1,79 @@
+/dts-v1/;
+#include <renesas/ra/ra8/r7ka8t2lflcac_cm85.dtsi>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pinctrl/renesas/pinctrl-ra.h>
+/ {
+    model = "DShanMCU MRC RA8T2 V1.0";
+    compatible = "renesas,ra8t2", "renesas,ra8";
+    chosen {
+        zephyr,sram = &sram0;
+        zephyr,flash = &code_mram_cm85;
+        zephyr,flash-controller = &mram_ctrl;
+        zephyr,console = &uart2;
+        zephyr,shell-uart = &uart2;
+    };
+    aliases { led0 = &red; led1 = &green; sw0 = &key; };
+    leds {
+        compatible = "gpio-leds";
+        red: led-red { gpios = <&ioport9 10 GPIO_ACTIVE_LOW>; };
+        green: led-green { gpios = <&ioport9 13 GPIO_ACTIVE_LOW>; };
+    };
+    buttons {
+        compatible = "gpio-keys";
+        key: sw4 { gpios = <&ioport7 7 GPIO_ACTIVE_LOW>; };
+    };
+};
+&pinctrl {
+    uart2_default: uart2_default {
+        group1 {
+            psels = <RA_PSEL(RA_PSEL_SCI_2, 8, 1)>, <RA_PSEL(RA_PSEL_SCI_2, 8, 2)>;
+            drive-strength = "high";
+        };
+    };
+};
+&sci2 {
+    status = "okay";
+    pinctrl-0 = <&uart2_default>;
+    pinctrl-names = "default";
+    interrupts = <0 1>, <1 1>, <2 1>, <3 1>;
+    interrupt-names = "rxi", "txi", "tei", "eri";
+    uart2: uart { current-speed = <115200>; status = "okay"; };
+};
+&xtal { status = "okay"; mosel = <0>; clock-frequency = <DT_FREQ_M(24)>; };
+&pll {
+    status = "okay";
+    pllp { status = "okay"; };
+    pllq { status = "okay"; };
+    pllr { status = "okay"; };
+};
+&pll2 {
+    status = "okay";
+    pll2p { status = "okay"; };
+    pll2q { status = "okay"; };
+    pll2r { status = "okay"; };
+};
+&sciclk { clocks = <&pll2r>; div = <4>; status = "okay"; };
+&ioport2 { status = "okay"; };
+&ioport4 { status = "okay"; };
+&ioport7 { status = "okay"; };
+&ioport8 { status = "okay"; };
+&ioport9 { status = "okay"; };
+&ioportd { status = "okay"; };
+&pinctrl {
+    imu_default: imu_default {
+        group1 {
+            psels = <RA_PSEL(RA_PSEL_I2C, 4, 10)>, <RA_PSEL(RA_PSEL_I2C, 4, 9)>;
+            drive-strength = "medium";
+        };
+    };
+};
+&iic0 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    status = "okay";
+    pinctrl-0 = <&imu_default>;
+    pinctrl-names = "default";
+    clock-frequency = <100000>;
+    interrupts = <4 1>, <5 1>, <6 1>, <7 1>;
+    interrupt-names = "rxi", "txi", "tei", "eri";
+};

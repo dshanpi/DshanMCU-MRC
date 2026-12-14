@@ -1,0 +1,6 @@
+board:
+  name: mrc_ra8t2
+  full_name: DShanMCU MRC RA8T2 V1.0
+  vendor: others
+  socs:
+    - name: r7ka8t2lflcac
