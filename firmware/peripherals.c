@@ -155,8 +155,24 @@ static bool draw_oled(uint8_t addr)
     const uint8_t on = 0xaf;
     return write_to(addr,0,&on,1);
 }
+/* A CPU reset can interrupt a read without resetting the sensor. Allow the
+ * target to finish shifting its byte, then generate STOP with SDA released.
+ * This board has a single I2C controller and external pull-ups on both lines. */
+static void clear_imu_bus(void)
+{
+    if (gpio_read(4,9) || !gpio_read(4,10)) return;
+    sda(true);
+    for (unsigned i=0; i<9 && !gpio_read(4,9); ++i) {
+        scl(false);
+        if (!scl(true)) return;
+    }
+    scl(false);
+    (void)stop();
+}
+
 void peripherals_probe(void)
 {
+    clear_imu_bus();
     uint8_t imu_id = 0;
     bool ack = read_regs(0x0f,&imu_id,1);
     board_status.imu_id = imu_id;
