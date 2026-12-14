@@ -38,28 +38,7 @@ uint16_t const *tud_descriptor_string_cb(uint8_t i,uint16_t lang)
     text[0]=(TUSB_DESC_STRING<<8)|(2*n+2);
     return text;
 }
-static bool usb_clock(void)
-{
-    if (SystemCoreClock!=100000000U || !(R_SYSTEM->PLL2CR&1)) return false;
-    /* PLL2 VCO=24*40 MHz, PLL2Q=240 MHz, USBCLK=48 MHz. */
-    R_SYSTEM->PLL2CCR=39UL<<8;
-    R_SYSTEM->PLL2CCR2=0x333;
-    R_SYSTEM->PLL2CR=0;
-    unsigned n=0;
-    while (!(R_SYSTEM->OSCSF&0x40)) if (++n>200000) return false;
-    usb_result.stage=2;
-    R_SYSTEM->USBCKCR|=0x40;
-    n=0;
-    while (!(R_SYSTEM->USBCKCR&128)) if (++n>100000) return false;
-    R_SYSTEM->USBCKDIVCR=6;
-    R_SYSTEM->USBCKCR=0xc9;
-    R_SYSTEM->USBCKCR=9;
-    n=0;
-    while ((R_SYSTEM->USBCKCR&0x8f)!=9) if (++n>100000) return false;
-    R_MSTP->MSTPCRB &= ~(1UL<<11);
-    (void)R_MSTP->MSTPCRB;
-    return true;
-}
+#include "usb_hw.h"
 void usb_task(void *arg)
 {
     (void)arg;
@@ -68,14 +47,7 @@ void usb_task(void *arg)
     bool ready=usb_clock();
     R_SYSTEM->PRCR=0xa500;
     if (ready) {
-        uint32_t mux=(19UL<<24)|R_PFS_PORT_PIN_PmnPFS_PMR_Msk;
-        R_PMISC->PWPRS=0;
-        R_PMISC->PWPRS=0x40;
-        R_PFS->PORT[4].PIN[7].PmnPFS=mux;
-        R_PFS->PORT[8].PIN[14].PmnPFS=mux;
-        R_PFS->PORT[8].PIN[15].PmnPFS=mux;
-        R_PMISC->PWPRS=0;
-        R_PMISC->PWPRS=0x80;
+        usb_select_pins();
         usb_result.stage=3;
         tusb_rhport_init_t init={.role=TUSB_ROLE_DEVICE,.speed=TUSB_SPEED_FULL};
         ready=tusb_init(0,&init);

@@ -1,3 +1,20 @@
+# RA8T2 原生 USB 拖拽下载
+
+本分支为 MRC V1.0 的 USB FS 设备引导程序。首次通过 SWD 安装，之后可直接向板端 USB1 复制 UF2。开发用 VID/PID 为 CAFE:4002。底部通用说明里的常规固件烧录命令会覆盖引导器，使用本分支时按本节操作。
+
+1. 使用单独的构建目录或全新检出本分支，安装下文编译器与 DFP。执行 `bash tools/bootstrap.sh` 和 `make -C uf2 -j4`。引导器输出在 build/ra8t2.hex，应用在 build/MRC.UF2。
+2. 备份原程序。通过 J13 执行 `python tools/bench.py flash --target r7ka8t2lf`。首次无有效应用时会停留在引导器。以后按住底板 SW4（P707），短按核心板 RST，等 MRCBOOT 出现后松开 SW4。MD 保持松开。
+3. 复制 MRC.UF2 到 MRCBOOT。程序会校验、写入并复位。用 UART2 115200 8N1 观察结果。若红灯快闪或传输中断，复位重试。盘是临时 FAT16 设备，只用于接收下载，不能用作普通存储。
+4. 自有应用的链接地址为 0x02010000，初始栈位于 0x22000000 至 0x22080000，最大长度 384 KiB 减 16 B。用 `python uf2/pack.py app.bin app.uf2` 打包。不能直接转换链接到 0x02000000 的固件。运行 `python uf2/test_pack.py` 检查打包规则。
+
+## 传输与恢复
+
+固定 256 B 载荷，512 B UF2 块，尾部为 MRC1、链接基址、长度和 CRC32。支持乱序与相同块重复，拒绝地址越界、冲突块、错误向量或校验失败。接收完整镜像后才会修改应用区，先清除 0x0200FFE0 处的标记，再从 SRAM 执行 32 B 对齐写入并回读，最后提交标记。每次启动都检查应用 CRC。若写入期间断电，重新进入下载模式再传。此设计没有自动回滚，也没有签名认证，限可信开发固件。
+
+首板实测 Windows 枚举 4 MiB FAT16 可移动盘，复制 469 块共 240128 B，自动复位。SWD 读到 VTOR=0x02010000，120020 B 全部与 app.bin 一致，CRC32 为 c1397c05。再次软件复位，UART2 打印 FreeRTOS 启动信息和六轴自检 ST=3F。按键重入和断电恢复尚未做物理验证。
+
+---
+
 # DShanMCU-MRC · Micro ROS Center RA8T2
 
 适用于 DShanMCU-MRC V1.0 主板和 R7KA8T2LFLCAC 核心板。主分支提供 Cortex-M85 上的 FreeRTOS 板级诊断固件、micro-ROS 串口节点和 USBToolBox V2 / DAPLink 工具。首板验证以 USB 单独供电、无电机和舵机为条件。

@@ -6,10 +6,10 @@ MEMORY {
 }
 SECTIONS {
     .vectors : { KEEP(*(.vectors)) } > MRAM
-    .text : { *(.text*) *(.rodata*) *(.init) *(.fini) } > MRAM
+    .text : { *(.text*) *(.rodata*) *(.init) *(.fini) . = ALIGN(4); } > MRAM
     .ARM.extab : { *(.ARM.extab*) } > MRAM
     .ARM.exidx : { __exidx_start = .; *(.ARM.exidx*) __exidx_end = .; } > MRAM
-    .data : ALIGN(8) { _sdata = .; *(.data*) . = ALIGN(4); _edata = .; } > SRAM AT> MRAM
+    .data : ALIGN(8) { _sdata = .; *(.data*) *(.ramfunc*) . = ALIGN(4); _edata = .; } > SRAM AT> MRAM
     _sidata = LOADADDR(.data);
     .bss (NOLOAD) : ALIGN(8) { _sbss = .; *(.bss*) *(COMMON) . = ALIGN(8); _ebss = .; } > SRAM
     _end = .; end = .;

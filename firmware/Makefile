@@ -1,3 +1,4 @@
+LINKER ?= memory.ld
 ROOT := ..
 USB := $(ROOT)/vendor/tinyusb/src
 BUILD := $(ROOT)/build
@@ -22,8 +23,8 @@ $(BUILD)/%.o: %.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 $(BUILD)/libmicroros.a: $(ROS)/cortex-m3/libmicroros.a | $(BUILD)
 	arm-none-eabi-objcopy --redefine-sym clock_gettime=uros_clock_gettime32 $< $@
-$(ELF): $(OBJECTS) memory.ld $(BUILD)/libmicroros.a
-	$(CC) $(ARCH) -nostartfiles --specs=nosys.specs -T memory.ld -Wl,--gc-sections,-Map,$(BUILD)/ra8t2.map $(OBJECTS) -Wl,--start-group $(BUILD)/libmicroros.a -lc -lm -lgcc -lnosys -Wl,--end-group -o $@
+$(ELF): $(OBJECTS) $(LINKER) $(BUILD)/libmicroros.a
+	$(CC) $(ARCH) -nostartfiles --specs=nosys.specs -T $(LINKER) -Wl,--gc-sections,-Map,$(BUILD)/ra8t2.map $(OBJECTS) -Wl,--start-group $(BUILD)/libmicroros.a -lc -lm -lgcc -lnosys -Wl,--end-group -o $@
 	arm-none-eabi-size $@
 $(BUILD)/ra8t2.hex: $(ELF)
 	arm-none-eabi-objcopy -O ihex $< $@
