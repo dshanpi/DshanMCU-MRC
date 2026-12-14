@@ -1,0 +1,23 @@
+DAPLink CPU0 0x411FD231, verified 123140 bytes of application MRAM
+Hardware breakpoint board_sample hit at 0x0201072c
+DAC0 -> ADC0, ADC1 internal [3942, 8030, 16271, 24520, 32780, 41029, 49281, 57542, 61634] [3913, 8013, 16252, 24519, 32766, 41013, 49272, 57503, 61627]
+GPT quadrature enable mask, counts [15] [0, 0, 0, 0]
+PWM 1 period/high (cycles), direction [4968, 4968, 1252, 2484, 1, 2]
+PWM 2 period/high (cycles), direction [4968, 4968, 1252, 2484, 1, 2]
+PWM 3 period/high (cycles), direction [4968, 4968, 1252, 2484, 1, 2]
+PWM 4 period/high (cycles), direction [4968, 4968, 1252, 2484, 1, 2]
+PWM servo period/high (cycles), direction [1999928, 0, 149963, 0, 0, 0]
+CAN transceiver loop [3, 3]
+J1 RX levels 0xc006 0xc000 0xc006 0xc006 0x6 0xc006
+RS485 115200 8N1 CRC-16, valid frames per direction 160
+SDRAM stage/bytes/errors [7, 33554432, 0]
+SCI-int RS485-wire CAN0-int CAN1-int CAN0-phy CAN1-phy CAN-wire steps ERFL STS CANopen done
+0x3 0x3 0x3 0x3 0x3 0x3 0x0 0xc 0xc 0x0 0x0 0x2 0x80 0x0 0x6
+ADC stage/timeouts/scans [4, 0, 108] raw AN000/001/004/005/006 [0, 0, 0, 29288, 52703] calibration errors 0 invalid mask 0x80000013
+ADC0/1 signed internal self-diagnosis [3, -32765, 32761, 1, -32768, 32767]
+Vref raw, nominal 5V [mV], motor groups and bus [mA, -1 invalid] [12043, 5308, -1, -1, -1]
+IMU id, self-test, samples, read errors 0x6a 0x3f 108 0
+IMU self-test deltas (mg, mdps) [388, 421, 316, 377118, 424326, 408422]
+PHY IDs and BMSR 0x4f51e928 0x4f51e928 0x78ed 0x78ed
+NOR JEDEC 0xef4018 OLED ack 0 UART drops 0
+RTOS beats 108 111 fault/CFSR/HFSR [0, 0, 0]

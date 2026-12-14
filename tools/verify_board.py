@@ -1,5 +1,8 @@
 """Read live CPU0 diagnostics and optionally exercise isolated loopback fixtures."""
 import argparse
+import binascii
+from pathlib import Path
+import sys
 from contextlib import nullcontext
 from time import monotonic, sleep
 import struct
@@ -9,7 +12,7 @@ from elftools.elf.elffile import ELFFile
 from pyocd.core.helpers import ConnectHelper
 from pyocd.core.target import Target
 
-from bench import ELF, PACK, MRAM, image_info
+from bench import ELF, PACK, image_info
 
 
 def wait_for(predicate, timeout):
@@ -23,6 +26,8 @@ def wait_for(predicate, timeout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--uid')
+    parser.add_argument('--uf2-elf', type=Path,
+                        help='matching relocated main or micro-ros application ELF, never the loader')
     parser.add_argument('--pwm', action='store_true', help='only when motors and servo are unplugged')
     parser.add_argument('--can-phy', action='store_true', help='isolated fixture only')
     parser.add_argument('--can-wiring', action='store_true', help='short pulses on isolated J1 only')
@@ -36,9 +41,22 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.repeat <= 100:
         parser.error('repeat must be between 1 and 100')
-    image, status = image_info()
-    with ELF.open('rb') as stream:
+    with (args.uf2_elf or ELF).open('rb') as stream:
         sym = {s.name: s['st_value'] for s in ELFFile(stream).get_section_by_name('.symtab').iter_symbols()}
+    if not {'board_status', 'bus_request', 'dac_loop', 'fixture_result', 'dram'} <= sym.keys():
+        parser.error("Use a main or micro-ros diagnostic ELF with symbols")
+    if args.uf2_elf:
+        from intelhex import IntelHex
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'uf2'))
+        from variants import BASE, payload
+        from pack import pack
+        data = payload(args.uf2_elf)
+        pack(data)  # validate vector table, stack and payload length
+        image = IntelHex()
+        image.puts(BASE, data)
+        status = sym['board_status']
+    else:
+        image, status = image_info()
     options = {'frequency': 2000000, 'connect_mode': 'attach', 'auto_unlock': False,
                'target_override': 'r7ka8t2lf', 'pack':[str(PACK)],
                'resume_on_disconnect':False, 'dap_protocol':'swd', 'reset_type':'sysresetreq'}
@@ -54,6 +72,10 @@ def main():
             return t.read_memory_block32(sym[name],n)
         if t.read32(0xe000ed00) != 0x411fd231:
             raise ValueError('Expected Cortex-M85 r1p1')
+        if args.uf2_elf:
+            tag = t.read_memory_block32(BASE-32, 4)
+            if tag != [0x3143524d, BASE, len(data), binascii.crc32(data)]:
+                raise ValueError("UF2 application metadata differs from ELF")
         for a,b in image.segments():
             for i in range(a,b,8192):
                 n = min(8192,b-i)
@@ -68,7 +90,7 @@ def main():
         if args.reset or console:
             t.reset(Target.ResetType.SYSRESETREQ)
             sleep(0.2)
-        wait_for(lambda:t.read32(status)==4,5)
+        wait_for(lambda:t.read32(0xe000ed08)==image.minaddr() and t.read32(status)==4,6)
         if console:
             start = monotonic()
             data = bytearray()

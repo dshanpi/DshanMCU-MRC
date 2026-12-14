@@ -7,11 +7,43 @@
 3. 复制 MRC.UF2 到 MRCBOOT。程序会校验、写入并复位。用 UART2 115200 8N1 观察结果。若红灯快闪或传输中断，复位重试。盘是临时 FAT16 设备，只用于接收下载，不能用作普通存储。
 4. 自有应用的链接地址为 0x02010000，初始栈位于 0x22000000 至 0x22080000，最大长度 384 KiB 减 16 B。用 `python uf2/pack.py app.bin app.uf2` 打包。不能直接转换链接到 0x02000000 的固件。运行 `python uf2/test_pack.py` 检查打包规则。
 
+## 为五个应用生成可拖拽文件
+
+在本仓库的 uf2 分支执行。使用完整克隆并获取所有分支，安装下文列出的 Python 和编译依赖，执行 `bash tools/bootstrap.sh`。打包器按 [代码中列出的提交](uf2/variants.py) 从 Git 读取 FreeRTOS 分支的 firmware，在临时目录重新链接，只保留代码 MRAM。构建当前开发中的改动时先提交并更新 REVISIONS，未提交改动不会进入包。
+
+```sh
+git fetch origin 'refs/heads/*:refs/remotes/origin/*'
+python uf2/test_pack.py
+python uf2/variants.py main
+python uf2/variants.py micro-ros
+python uf2/variants.py dual-core
+# 先按 px4 分支说明下载 PX4 v1.16.0 和安装 Arm C++ 头文件
+python uf2/variants.py px4 --px4-dir vendor/PX4-Autopilot
+```
+
+Zephyr 另按 [板级构建说明](https://github.com/dshanpi/DshanMCU-MRC/tree/zephyr) 用 bd3e57d 的源码构建。将 west 命令中的构建目录改为 mrc-uf2，末尾加 `-- -DCONFIG_FLASH_LOAD_OFFSET=0x10000`，然后在 uf2 检出目录执行以下命令。替换 ELF 路径。工具去除选项和 OTP 段，拒绝错误地址或重叠的段。
+
+```sh
+python uf2/variants.py zephyr --zephyr-elf ../mrc-west/mrc-uf2/zephyr/zephyr.elf
+```
+
+只复制 `build/variants/<名称>.uf2`，一次一个。配套 .bin 用于回读比对，.elf 用于调试符号。双核版保留 M33 在 0x02040000 的独立向量，间隙用 FF 补齐。所有版本共享同一个应用区，切换时会覆盖上一份程序。通用版可发小写 b 短鸣、r 进 micro-ROS。需要电源话题时选择 micro-ros。PX4 只含传感器台架程序，需搭配 Linux 端，严禁用于飞行。
+
+## 用 DAPLink 核对 UF2 应用
+
+在本分支安装好下文 Python 依赖和 DFP 后，诊断工具可直接接收打包时的 ELF。它会检查引导器记录的 CRC、应用区逐字节回读、VTOR 和程序状态。只适用于 main、micro-ros 这两种外设诊断固件。不要传入引导器自身的 build/ra8t2.elf。
+
+```sh
+python tools/verify_board.py --uf2-elf build/variants/micro-ros.elf --breakpoint
+```
+
+[五个应用的下载和启动记录](docs/results/uf2-variants.md) 含应用长度、校验和及复测范围。
+
 ## 传输与恢复
 
 固定 256 B 载荷，512 B UF2 块，尾部为 MRC1、链接基址、长度和 CRC32。支持乱序与相同块重复，拒绝地址越界、冲突块、错误向量或校验失败。接收完整镜像后才会修改应用区，先清除 0x0200FFE0 处的标记，再从 SRAM 执行 32 B 对齐写入并回读，最后提交标记。每次启动都检查应用 CRC。若写入期间断电，重新进入下载模式再传。此设计没有自动回滚，也没有签名认证，限可信开发固件。
 
-首板实测 Windows 枚举 4 MiB FAT16 可移动盘，复制 469 块共 240128 B，自动复位。SWD 读到 VTOR=0x02010000，120020 B 全部与 app.bin 一致，CRC32 为 c1397c05。再次软件复位，UART2 打印 FreeRTOS 启动信息和六轴自检 ST=3F。按键重入和断电恢复尚未做物理验证。
+早期版本首板实测 Windows 枚举 4 MiB FAT16 可移动盘，复制 469 块共 240128 B，自动复位。SWD 读到 VTOR=0x02010000，120020 B 全部与 app.bin 一致，CRC32 为 c1397c05。再次软件复位，UART2 打印 FreeRTOS 启动信息和六轴自检 ST=3F。按键重入和断电恢复尚未做物理验证。
 
 ---
 
