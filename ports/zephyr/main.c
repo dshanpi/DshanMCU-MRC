@@ -4,7 +4,51 @@
 #include <cmsis_core.h>
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/sys/byteorder.h>
+#include <zephyr/init.h>
+
 #define IMU_ADDR 0x6a
+#define SDA 9
+#define SCL 10
+
+/* A warm reset during an IMU read can leave U9 driving SDA. Clear the
+ * single-controller bus before the hardware IIC0 driver takes the pins. */
+BUILD_ASSERT(CONFIG_I2C_INIT_PRIORITY > 45);
+static unsigned recovery_clocks;
+static int release_imu_bus(void)
+{
+    const struct device *port = DEVICE_DT_GET(DT_NODELABEL(ioport4));
+    if (!device_is_ready(port) ||
+        gpio_pin_configure(port, SDA, GPIO_OUTPUT_HIGH | GPIO_OPEN_DRAIN) ||
+        gpio_pin_configure(port, SCL, GPIO_OUTPUT_HIGH | GPIO_OPEN_DRAIN)) {
+        return -EIO;
+    }
+    k_busy_wait(10);
+    if (gpio_pin_get_raw(port, SDA) != 0 || gpio_pin_get_raw(port, SCL) != 1) {
+        return 0;
+    }
+    while (recovery_clocks < 9 && gpio_pin_get_raw(port, SDA) == 0) {
+        gpio_pin_set_raw(port, SCL, 0);
+        k_busy_wait(6);
+        gpio_pin_set_raw(port, SCL, 1);
+        k_busy_wait(6);
+        ++recovery_clocks;
+        if (gpio_pin_get_raw(port, SCL) != 1) {
+            return -EBUSY;
+        }
+    }
+    /* STOP condition. Never drive either line high against a target. */
+    gpio_pin_set_raw(port, SCL, 0);
+    k_busy_wait(6);
+    gpio_pin_set_raw(port, SDA, 0);
+    k_busy_wait(6);
+    gpio_pin_set_raw(port, SCL, 1);
+    k_busy_wait(6);
+    gpio_pin_set_raw(port, SDA, 1);
+    k_busy_wait(6);
+    return gpio_pin_get_raw(port, SDA) == 1 ? 0 : -EBUSY;
+}
+SYS_INIT(release_imu_bus, POST_KERNEL, 45);
+
 static int imu_init(const struct device *bus)
 {
     uint8_t id;
@@ -29,6 +73,7 @@ int main(void)
         gpio_pin_configure_dt(&key,GPIO_INPUT)) return -EIO;
     printk("DShanMCU MRC Zephyr UART2 CPUID=%08x clock=%u Hz\n",SCB->CPUID,sys_clock_hw_cycles_per_sec());
     const struct device *bus=DEVICE_DT_GET(DT_NODELABEL(iic0));
+    if (recovery_clocks) printk("IIC0 bus clear clocks=%u\n",recovery_clocks);
     int err=imu_init(bus);
     for (unsigned n=0;;++n) {
         int pressed=gpio_pin_get_dt(&key);

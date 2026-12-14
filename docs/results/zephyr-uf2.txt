@@ -1,0 +1,15 @@
+UF2 MRAM verified, reboot
+*** Booting Zephyr OS build v4.4.0 ***
+DShanMCU MRC Zephyr UART2 CPUID=411fd231 clock=1000000000 Hz
+IIC0 bus clear clocks=1
+IIC0 LSM6DS3TR-C WHO_AM_I=6a
+MRC beat=0 ms=116 SW4=0
+gyro[mdps]=3622,-5950,-2082 accel[mg]=-103,169,994
+MRC beat=1 ms=1125 SW4=0
+gyro[mdps]=3613,-5950,-2187 accel[mg]=-104,169,993
+MRC beat=2 ms=2133 SW4=0
+gyro[mdps]=3631,-5967,-2170 accel[mg]=-102,170,993
+MRC beat=3 ms=3142 SW4=0
+gyro[mdps]=3596,-5906,-2091 accel[mg]=-103,169,993
+MRC beat=4 ms=4151 SW4=0
+gyro[mdps]=3578,-5906,-2152 accel[mg]=-103,168,993
