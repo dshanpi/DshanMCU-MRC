@@ -1,0 +1,65 @@
+---
+import { base } from '../../routes.mjs';
+const spots = [
+  ['USB1',61,85,'供电与固件下载','用带数据线芯的 USB 线连接电脑。进入引导模式后，电脑会出现 MRCBOOT 盘。','uf2','查看拖拽烧录步骤'],
+  ['SW4',79.5,35,'进入下载模式','右侧上下两枚按键中靠下的一枚。按住 SW4 再短按核心板 RST，保持 MD 松开。','uf2','如何切换固件'],
+  ['J13',71.5,32,'调试口与 UART2','2 脚接地，3 脚 SWDIO，5 脚 SWCLK。串口用 4 脚 TXD2、6 脚 RXD2，115200 8N1。','quickstart','查看接线表'],
+  ['J2',6,54,'双路 RS485','从 1 到 4 脚依次为 A1、B1、A2、B2。在隔离台架上可做双向 CRC 回环测试。','fieldbus','查看回环测试'],
+  ['J1',6,73,'双路 CAN FD','底板 J1 引出 L0、H0、L1、H1。核心板上同名的 J1 是调试口，接线前先核对板子。','fieldbus','核对 CAN 接线'],
+  ['J4',94,47,'EtherCAT 网口','与 J3 互接可检查两端 PHY 链路。主站通信还需要设备配置和过程数据映射。','ethercat','查看链路检查'],
+  ['J3',94,71,'EtherCAT 网口','首板两端 PHY 均建立了 100 Mbit/s 全双工链路。双口对接不能验证主站收发。','ethercat','查看 EtherCAT 实测范围'],
+  ['J8',72.7,84,'OLED 屏幕','J8 的 10 脚为 SCL，11 脚为 SDA。与六轴传感器共享 I²C。首板未安装屏幕。','sensors','查看 OLED 接口'],
+  ['J5',28,82,'舵机接口','1 脚 PWM、2 脚 SERVO_5V、3 脚 GND。空载验证了 20 ms 周期和 1.5 ms 脉宽。','power','查看供电条件'],
+  ['J9–J12',47,15,'四路电机与编码器','按图从左向右依次是 J9、J12、J11、J10，对应通道 3、4、1、2。首板保持电机待机。','power','核对电机通道'],
+  ['CN4',10,33,'外部电源','首次上电只接 USB1。确认电源极性和负载条件前，让 CN4 保持空接。','power','查看电源采集'],
+];
+---
+<div class="board not-content" data-board>
+  <div class="drawing">
+    <img src={base+'/mainboard.png'} width="1811" height="1280" alt="MRC 底板正面位号，USB1 在下边，电机接口在上边，网口在右边" fetchpriority="high"/>
+    {spots.map(([name,x,y,title],i)=><button type="button" aria-pressed={i===0?'true':'false'}
+      aria-label={name+' '+title} style={'left:'+x+'%;top:'+y+'%'}>{name}</button>)}
+  </div>
+  <div class="caption" aria-live="polite">
+    <span class="hint">底板正面 · 点选位号</span>
+    {spots.map(([name,,,title,desc,slug,action],i)=><div class="info" hidden={i!==0}>
+      <strong>{name}　{title}</strong>
+      <p>{desc}</p>
+      <a href={base+'/'+slug+'/'}>{action}</a>
+    </div>)}
+  </div>
+</div>
+<script>
+  for(const board of document.querySelectorAll('[data-board]')){
+    const buttons=board.querySelectorAll('button');
+    const panels=board.querySelectorAll<HTMLElement>('.info');
+    buttons.forEach((item,i)=>item.addEventListener('click',()=>{
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      panels.forEach((p,j)=>p.hidden=i!==j);
+    }));
+  }
+</script>
+<style>
+  .board { container-type:inline-size; display:grid;grid-template-columns:minmax(0,1.95fr) minmax(12rem,1fr);align-items:center;border:1px solid var(--sl-color-gray-5);border-radius:.85rem;overflow:hidden;background:var(--sl-color-bg-nav);margin-top:1.25rem; }
+  .drawing { position:relative;isolation:isolate;background:#f6faff;line-height:1; }
+  .drawing img { display:block;width:100%;height:auto;margin:0;border:none;border-radius:0;mix-blend-mode:multiply;opacity:.67; }
+  button { position:absolute;transform:translate(-50%,-50%);font:700 clamp(.68rem,1.1vw,.8rem)/1.2 var(--sl-font-mono);color:#103e79;background:white;border:1.5px solid #1766d5;border-radius:.32rem;min-width:1.92rem;min-height:1.55rem;padding:.17rem .29rem;cursor:pointer;box-shadow:0 1px 4px #103e7924; }
+  button:is([aria-pressed=true],:hover) { color:white;background:#125fc9;box-shadow:0 0 0 3px #1766d53d;z-index:2; }
+  .caption { padding:1.1rem 1.2rem;line-height:1.65;font-size:.93rem; }
+  .hint { color:var(--sl-color-gray-2);font-size:.82rem; }
+  strong { display:block;font-size:1.09rem;line-height:1.45;margin:.55rem 0;color:var(--sl-color-white); }
+  p { margin:0 0 .6rem; }
+  a { color:var(--sl-color-text-accent);font-weight:600; }
+  @media(min-width:72rem) and (max-width:83rem),(max-width:60rem) {
+    .board {grid-template-columns:1fr;}
+    .caption { padding:.85rem 1rem; }
+    .hint {float:right;}
+    strong { margin-top:0; }
+  }
+  @media(max-width:32rem){ .hint{float:none;} strong {margin-top:.3rem;} button {min-width:1.72rem;min-height:1.5rem;padding-inline:.19rem;} .drawing button:nth-of-type(2){transform:translate(-17%,-25%);} .drawing button:nth-of-type(3){transform:translate(-62%,-56%);} }
+  @container (max-width: 44rem) {
+    .drawing,.caption {grid-column:1 / -1;}
+    .caption {padding:.85rem 1rem;}
+  }
+  @container (max-width: 34rem) { .drawing button:nth-of-type(2){transform:translate(-17%,-25%);} .drawing button:nth-of-type(3){transform:translate(-62%,-56%);} }
+</style>

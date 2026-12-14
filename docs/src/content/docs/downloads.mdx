@@ -1,0 +1,43 @@
+---
+title: 固件、图纸与资料下载
+description: 直接下载五份实板验证过的 UF2 应用、引导器、四份原始电路图和板间引脚表。
+---
+
+import Firmware from '../../components/Firmware.astro';
+
+## 选择一个应用
+
+以下固件适用于 **DShanMCU-MRC V1.0 / R7KA8T2LFLCAC**。先保存到电脑，再按 [UF2 使用说明](/DshanMCU-MRC/uf2/) 复制到 MRCBOOT。烧录会替换上一次应用，调试前请保留原文件。
+
+<Firmware />
+
+UF2 含块头和填充，文件大小会大于有效程序长度。五份应用均已在同一块首板完成下载、自动复位和全量回读。[查看回读长度与 CRC32](https://github.com/dshanpi/DshanMCU-MRC/blob/uf2/docs/results/uf2-variants.md)
+
+<span id="drawings"></span>
+
+## 原理图与位号图
+
+| 硬件 | 原理图 PDF | 位号图 PDF |
+| --- | --- | --- |
+| 控制底板 RA8T2_MAIN_V10 | [查看 9 页电路图](/DshanMCU-MRC/files/main-schematic.pdf) | [正面和背面](/DshanMCU-MRC/files/main-layout.pdf) |
+| 核心板 RA8T2_V10 | [查看 7 页电路图](/DshanMCU-MRC/files/core-schematic.pdf) | [正面和背面](/DshanMCU-MRC/files/core-layout.pdf) |
+
+[在线查引脚](/DshanMCU-MRC/pinout/)　 [板间连接 CSV](/DshanMCU-MRC/files/connector-pins.csv)　 [GitHub 原始文件](https://github.com/dshanpi/DshanMCU-MRC/tree/main/hardware/v1.0)
+
+## 引导器与校验
+
+**仅首次安装或修复时使用。** <a href="/DshanMCU-MRC/files/mrc-boot.hex" download>下载引导器 mrc-boot.hex</a>，通过 [DAPLink](/DshanMCU-MRC/daplink/) 写到 `0x02000000`。请勿把这个 HEX 拖到 MRCBOOT。仓库的烧录脚本会检查配套 ELF，使用脚本时请按教程从源码构建一对匹配文件。
+
+[文件 SHA-256 清单](/DshanMCU-MRC/files/SHA256SUMS)　 [第三方软件许可](/DshanMCU-MRC/files/THIRD-PARTY.txt)　 [UF2 引导器及工具源码](https://github.com/dshanpi/DshanMCU-MRC/tree/uf2)
+
+在下载目录打开 PowerShell，对照清单核对文件名和摘要。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\micro-ros.uf2
+```
+
+## 工程与记录
+
+- [六个 Git 分支](https://github.com/dshanpi/DshanMCU-MRC/branches) 与 [本地编译方法](/DshanMCU-MRC/build/)
+- [首板调试报告](https://github.com/dshanpi/DshanMCU-MRC/blob/main/docs/bringup.md) 与 [接口接线表](https://github.com/dshanpi/DshanMCU-MRC/blob/main/docs/interfaces.md)
+- [RS485、PWM、SDRAM 复测](https://github.com/dshanpi/DshanMCU-MRC/blob/uf2/docs/results/uf2-fixture.txt) 与 [ROS 2 重连记录](https://github.com/dshanpi/DshanMCU-MRC/blob/uf2/docs/results/uf2-ros.txt)

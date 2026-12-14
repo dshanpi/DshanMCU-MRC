@@ -1,0 +1,32 @@
+---
+title: 接口定位与引脚查询
+description: 对照底板位号定位接口，按 MCU 引脚、板间连接器或原理图信号筛选 CN1、CN2 和 CN3。
+---
+
+import Board from '../../components/Board.astro';
+import Pins from '../../components/Pins.astro';
+
+## 底板接口
+
+让 USB1 朝下。点选图中位号查看信号定义和操作入口。中心留空处安装核心板。注意底板 J1 是 CAN，核心板 J1 是调试口。
+
+<Board />
+
+## 查询板间连接
+
+输入 `P801`、`CAN1_TX`、`I2C_SCL` 等关键词，也可以用空格组合搜索。表中脚号属于 **CN1、CN2、CN3** 板间连接器。空白网络用 “—” 表示，不能据此判断为可用 GPIO。
+
+<Pins />
+
+[下载原始 CSV](/DshanMCU-MRC/files/connector-pins.csv)　 [打开四份硬件图纸](/DshanMCU-MRC/downloads/#drawings)
+
+## 常用接线
+
+| 接口 | 定义 | 说明 |
+| --- | --- | --- |
+| J13 | 2 GND，3 SWDIO，4 TXD2，5 SWCLK，6 RXD2 | [串口接线](/DshanMCU-MRC/quickstart/) |
+| J1 / J2 | L0、H0、L1、H1 / A1、B1、A2、B2 | [隔离回环](/DshanMCU-MRC/fieldbus/) |
+| J3 / J4 | EtherCAT 双端口 | [检查 PHY](/DshanMCU-MRC/ethercat/) |
+| J5 | 1 PWM，2 SERVO_5V，3 GND | [空载测试](/DshanMCU-MRC/power/) |
+| J7 | 1 5V，2 TRIG，3 ECHO，4 GND | 超声测距尚未实测 |
+| J8 | 9 RES#，10 SCL，11 SDA | [屏幕与六轴](/DshanMCU-MRC/sensors/) |

@@ -1,0 +1,38 @@
+---
+import { base, repository } from '../../routes.mjs';
+import { statSync } from 'node:fs';
+const images = [
+  ['micro-ros', 'FreeRTOS 诊断与七个 ROS 2 话题', '3974ba72b094c9314b394acfec2b1c684fe91336'],
+  ['main', 'FreeRTOS 基础外设诊断', '2639ac8a1cbc7e52038868ba752324de70071b9e'],
+  ['dual-core', 'M85 和 M33 双核计算', '1335c53cca9a500228367ab0b684dd0520c47dc3'],
+  ['zephyr', 'Zephyr 4.4.0 板级示例', 'bd3e57d43353641d0f77bcde48adf7c0c0969af6'],
+  ['px4', 'PX4 传感器台架，禁止飞行', 'cf44824ff8b6e60c614943c4969b1fcf137616ba'],
+];
+---
+<div class="not-content downloads">
+  {images.map(([id,name,rev])=><div class="row">
+    <div>
+      <strong>{id}.uf2</strong>
+      <span>{statSync('firmware-v1/'+id+'.uf2').size/1024} KiB</span>
+      <div class="info"><a href={base+'/'+(id==='main'?'freertos':id)+'/'}>{name}</a>
+        <a class="source" href={repository+'/tree/'+rev} aria-label={'查看 '+id+' 的源码 '+rev.slice(0,7)}>源码 {rev.slice(0,7)}</a>
+      </div>
+    </div>
+    <a class="save" download href={base+'/files/'+id+'.uf2'} aria-label={'下载 '+id+'.uf2'}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+      </svg>下载
+    </a>
+  </div>)}
+</div>
+<style>
+  .downloads { margin-block:1.2rem; border-block-start:1px solid var(--sl-color-gray-5); }
+  .row {display:flex;align-items:center;justify-content:space-between;gap:.7rem;border-block-end:1px solid var(--sl-color-gray-5);padding:.95rem 0;line-height:1.55;}
+  strong {font-family:var(--sl-font-mono);color:var(--sl-color-white);font-size:1rem;}
+  span,.source {color:var(--sl-color-gray-2);font-size:.83rem;}
+  span {display:inline-block;margin-inline-start:.55rem;}
+  .info {margin-top:.22rem;display:flex;gap:.22rem 1rem;flex-wrap:wrap;align-items:center;font-size:.91rem;}
+  .save {flex-shrink:0;display:flex;gap:.32rem;align-items:center;border-radius:.45rem;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high);text-decoration:none;padding:.56rem .9rem;font-weight:600;font-size:.94rem;}
+  .save:hover {background:var(--sl-color-accent-high);color:var(--sl-color-accent-low);}
+  @media(max-width:32rem){.info {align-items:start;flex-direction:column;} .save {padding:.6rem .7rem;} strong {font-size:.91rem;}}
+</style>

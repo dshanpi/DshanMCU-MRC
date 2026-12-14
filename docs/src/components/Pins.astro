@@ -1,0 +1,58 @@
+---
+import data from '../../connector-pins.csv?raw';
+const [headers,...pins]=data.trim().split(/\r?\n/).map(x=>x.split(','));
+if (pins.some(row=>row.length!==5)) throw new Error('Check connector-pins.csv');
+---
+<div class="not-content" data-pins>
+  <div class="fields">
+    <label>搜索信号或引脚<input type="search" placeholder="例如 P801、TXD2、CAN" autocomplete="off" /></label>
+    <label>连接器<select><option value="">全部</option>{[...new Set(pins.map(p=>p[0]))].map(c=><option>{c}</option>)}</select></label>
+    <button type="button">重置</button>
+  </div>
+  <p role="status">共 {pins.length} 个引脚</p>
+  <div class="frame" tabindex="0" role="region" aria-label="可滚动的板间连接表">
+    <table>
+      <thead><tr>{headers.map(h=><th scope="col">{h}</th>)}</tr></thead>
+      <tbody>{pins.map(row=><tr>{row.map(c=><td>{c||'—'}</td>)}</tr>)}</tbody>
+    </table>
+  </div>
+</div>
+<script>
+  for (const root of document.querySelectorAll('[data-pins]')) {
+    const search=root.querySelector('input')!;
+    const connector=root.querySelector('select')!;
+    const frame=root.querySelector('.frame')!;
+    const rows=[...root.querySelectorAll('tbody tr')].map(row=>({
+      el:row, name:row.querySelector('td')!.textContent,
+      text:[...row.querySelectorAll('td')].map(c=>c.textContent).join(' ').toLowerCase()
+    }));
+    function update(){
+      let total=0;
+      const keys=search.value.trim().toLowerCase().split(/\s+/);
+      for (const {el,name,text} of rows){
+        el.toggleAttribute('hidden',!!((connector.value && connector.value!==name) || !keys.every(k=>text.includes(k))));
+        if (!el.hasAttribute('hidden')) total++;
+      }
+      root.querySelector('[role=status]')!.textContent=total?'显示 '+total+' / '+rows.length+' 个引脚':'没有匹配项。请缩短关键词或选择全部连接器。';
+      frame.scrollTop=0;
+    }
+    search.addEventListener('input',update);
+    connector.addEventListener('change',update);
+    root.querySelector('button')!.addEventListener('click',()=>{ search.value='';connector.value='';update();search.focus(); });
+  }
+</script>
+<style>
+  .fields {display:flex;align-items:end;gap:.75rem;flex-wrap:wrap;}
+  label {display:grid;gap:.2rem;font-size:.9rem;}
+  label:first-child {flex:1;min-width:min(14rem,100%);}
+  input,select,button {font:inherit;background:var(--sl-color-bg);color:var(--sl-color-white);border:1px solid var(--sl-color-gray-3);border-radius:.4rem;padding:0 .7rem;height:2.6rem;min-width:0;}
+  button {background:var(--sl-color-bg-nav);cursor:pointer;}
+  p {margin:.55rem 0;font-size:.86rem;}
+  .frame {max-height:29rem;overflow:auto;border:1px solid var(--sl-color-gray-5);border-radius:.5rem;}
+  table {display:table;min-width:100%;white-space:nowrap;border-collapse:collapse;overflow:visible;}
+  tr[hidden] {display:none;}
+  td,th {padding:.48rem .85rem;font-size:.88rem;border-bottom:1px solid var(--sl-color-gray-5);}
+  td {font-family:var(--sl-font-mono);}
+  th {position:sticky;top:0;background:var(--sl-color-bg-nav);}
+  tbody tr:hover {background:var(--sl-color-accent-low);}
+</style>

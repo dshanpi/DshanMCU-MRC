@@ -1,5 +1,7 @@
 # DShanMCU-MRC · Micro ROS Center RA8T2
 
+**[中文使用手册](https://dshanpi.github.io/DshanMCU-MRC/)**　[首次上电](https://dshanpi.github.io/DshanMCU-MRC/quickstart/) · [UF2 烧录](https://dshanpi.github.io/DshanMCU-MRC/uf2/) · [固件与图纸下载](https://dshanpi.github.io/DshanMCU-MRC/downloads/) · [接口与引脚查询](https://dshanpi.github.io/DshanMCU-MRC/pinout/)
+
 适用于 DShanMCU-MRC V1.0 主板和 R7KA8T2LFLCAC 核心板。主分支提供 Cortex-M85 上的 FreeRTOS 板级诊断固件、micro-ROS 串口节点和 USBToolBox V2 / DAPLink 工具。首板验证以 USB 单独供电、无电机和舵机为条件。
 
 [两块板的原理图和位号图](hardware/v1.0/) · [板间连接表](docs/connector-pins.csv) · [实测结果和限制](docs/bringup.md) · [接口与接线](docs/interfaces.md) · [串口与测试日志](docs/results/)

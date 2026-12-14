@@ -1,0 +1,38 @@
+---
+title: 开始使用 DShanMCU-MRC
+description: 从一块 RA8T2 主板开始。定位 USB1 和调试口、选择系统、更新固件或查阅电路图。
+---
+
+import Board from '../../components/Board.astro';
+
+DShanMCU-MRC V1.0 由瑞萨 RA8T2 核心板和电机控制底板组成。第一次上手，先用 USB 给板子供电，打开 UART2 看启动日志，再选择要运行的系统。
+
+<nav class="shortcuts not-content" aria-label="快速入口">
+  <a href="/DshanMCU-MRC/quickstart/">首次上电</a>
+  <a href="/DshanMCU-MRC/downloads/">下载固件</a>
+  <a href="/DshanMCU-MRC/uf2/">UF2 烧录</a>
+  <a href="/DshanMCU-MRC/downloads/#drawings">硬件图纸</a>
+</nav>
+
+<Board />
+
+## 选一份固件
+
+每次启动一个应用。想先看六轴、测试蜂鸣器和收发数据，建议从 **micro-ros.uf2** 开始。它默认打印诊断信息，不连接 ROS 也能用。
+
+| 你的目标 | 对应应用 | 成功标志 |
+| --- | --- | --- |
+| 检查板载器件和总线 | [FreeRTOS](/DshanMCU-MRC/freertos/) | UART2 的 `beat` 递增，六轴自检 `ST=3F` |
+| 把板上读数送到 ROS 2 | [micro-ROS](/DshanMCU-MRC/micro-ros/) | Jazzy 收到带时间戳的 IMU 和电源状态 |
+| 验证两颗核心并行工作 | [异构双核](/DshanMCU-MRC/dual-core/) | M85 运行在 1 GHz，M33 回传计算结果 |
+| 使用设备树和 Zephyr 驱动 | [Zephyr](/DshanMCU-MRC/zephyr/) | 打印 1 GHz 时钟和六轴读数 |
+| 验证 PX4 惯性积分 | [PX4 传感器台架](/DshanMCU-MRC/px4/) | Linux PX4 端能订阅实板数据 |
+
+## 在哪查资料
+
+- 接线前用 [引脚查询](/DshanMCU-MRC/pinout/) 核对连接器、MCU 端口和网络名。
+- 联调前查看 [电机和供电条件](/DshanMCU-MRC/power/)、[串行总线](/DshanMCU-MRC/fieldbus/) 或 [EtherCAT](/DshanMCU-MRC/ethercat/)。
+- 遇到故障先对照 [首板记录](/DshanMCU-MRC/diagnostics/)，区分尚未运行的测试和已经失败的测试。
+- 修改代码请看 [分支与构建方法](/DshanMCU-MRC/build/)。[下载中心](/DshanMCU-MRC/downloads/) 提供五个应用、引导器和四份 PDF。
+
+首板记录来自 USB 单独供电的空载台架。电机、舵机、OLED 和 EtherCAT 主站仍需实物联调。

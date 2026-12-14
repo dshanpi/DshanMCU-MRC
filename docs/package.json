@@ -1,0 +1,23 @@
+{
+  "name": "dshanmcu-mrc-docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "predev": "node scripts/prepare.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/prepare.mjs",
+    "build": "astro build && node scripts/check.mjs",
+    "preview": "astro preview",
+    "test": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "astro": "7.3.4",
+    "@astrojs/starlight": "0.42.3",
+    "@astrojs/markdown-remark": "7.3.1",
+    "unist-util-visit": "5.1.0"
+  }
+}
