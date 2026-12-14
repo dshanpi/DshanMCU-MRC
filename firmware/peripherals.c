@@ -4,7 +4,7 @@
 
 /* Open-drain I2C for first power-up. Both a missing device and a held line
  * have bounded failure paths so the SWD heartbeat remains observable. */
-static void pause_bus(void) { for (volatile unsigned i=0; i<8; ++i) __NOP(); }
+static void pause_bus(void) { for (volatile unsigned i=0; i<80; ++i) __NOP(); }
 static void sda(bool high) { gpio_write(4,9,high); pause_bus(); }
 static bool scl(bool high)
 {

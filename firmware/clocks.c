@@ -18,38 +18,37 @@ void board_clocks(void)
     }
     if (!ready(&R_SYSTEM->OSCSF,8,8)) return;
     board_status.clock_stage = 2;
-    /* 24 MHz X2 / 3 x 200 = 1600 MHz. P /16=100, Q /4=400, R /5=320 MHz. */
+    /* 24 MHz X2 / 3 x 250 = 2000 MHz. P /2=1000, Q /6, R /5=400 MHz. */
     if ((R_SYSTEM->PLLCR & 1U) == 0) return;
-    R_SYSTEM->PLLCCR = (199U << 8) | 2U;
-    R_SYSTEM->PLLCCR2 = 0x43f;
-    R_SYSTEM->PLLCR = 0;
+    R_SYSTEM->PLLCCR=(249U<<8)|2U;
+    R_SYSTEM->PLLCCR2=0x451;
+    R_SYSTEM->PLLCR=0;
     if (!ready(&R_SYSTEM->OSCSF,0x20,0x20)) return;
-    board_status.clock_stage = 3;
-    R_MRMS->MREFREQ = 0xe1000032U;
-    R_MRMS->MRCFREQ = 0x1e000064U;
-    if (R_MRMS->MRCFREQ != 100 || R_MRMS->MREFREQ != 50) return;
-    /* ICLK, CPU0/1, MRICLK, PCLKE/D 100, PCLKA/C, BCLK, MRPCLK 50, PCLKB 25. */
-    R_SYSTEM->SCKDIVCR = 0x10011210UL;
-    R_SYSTEM->SCKDIVCR2 = 0;
-    if (R_SYSTEM->SCKDIVCR != 0x10011210UL || R_SYSTEM->SCKDIVCR2) return;
-    R_SYSTEM->SCKSCR = 5;
-    for (volatile unsigned i=0; i<3200; ++i) __NOP();
-    if (R_SYSTEM->SCKSCR_b.CKSEL != 5) return;
-    SystemCoreClock = 100000000U;
-    board_status.clock_stage = 4;
-    /* Q / 16 drives both PHY XTAL_IN pins through R143 and R152. */
-    R_SYSTEM->ETHPCKCR |= 0x40;
-    if (!ready(&R_SYSTEM->ETHPCKCR,128,128)) return;
-    R_SYSTEM->ETHPCKDIVCR = 8;
-    R_SYSTEM->ETHPCKCR = 0xc7;
-    R_SYSTEM->ETHPCKCR = 7;
-    if (!ready(&R_SYSTEM->ETHPCKCR,0x8f,7)) return;
-    R_MSTP->MSTPCRC &= ~(1UL << 28);
-    (void)R_MSTP->MSTPCRC;
-    R_PMISC->PWPRS = 0;
-    R_PMISC->PWPRS = 0x40;
-    R_PFS->PORT[7].PIN[6].PmnPFS = (9UL << 24) | (3U << 10) | R_PFS_PORT_PIN_PmnPFS_PMR_Msk;
-    R_PMISC->PWPRS = 0;
-    R_PMISC->PWPRS = 0x80;
-    board_status.clock_stage = 5;
+    board_status.clock_stage=3;
+    /* SYSRESETREQ may retain the flash algorithm's SRAM wait configuration. */
+    R_SRAM->SRAMPRCR=0xa501;
+    __DMB();
+    R_SRAM->SRAMWTSC=1;
+    __DMB();
+    R_SRAM->SRAMPRCR=0xa500;
+    if ((R_SRAM->SRAMWTSC&1U)==0) return;
+    R_MRMS->MRCPFB=0;
+    (void)R_MRMS->MRCPFB; (void)R_MRMS->MRCPFB; (void)R_MRMS->MRCPFB;
+    R_MRMS->MREFREQ=0xe100007dU;
+    R_MRMS->MRCFREQ=0x1e0000faU;
+    if (R_MRMS->MRCFREQ!=250 || R_MRMS->MREFREQ!=125) return;
+    uint8_t tr=R_SYSTEM->TRCKCR;
+    R_SYSTEM->TRCKCR=tr&0x7f;
+    R_SYSTEM->TRCKCR=3;
+    R_SYSTEM->TRCKCR=(tr&128)|3;
+    /* ICLK, MRICLK, CPU1, PCLKE/D 250. PCLKA/C, BCLK, MRPCLK 125. PCLKB 62.5. */
+    R_SYSTEM->SCKDIVCR=0x32233432UL;
+    R_SYSTEM->SCKDIVCR2=0x2220;
+    if (R_SYSTEM->SCKDIVCR!=0x32233432UL || R_SYSTEM->SCKDIVCR2!=0x2220) return;
+    R_SYSTEM->SCKSCR=5;
+    for (volatile unsigned i=0;i<30000;++i) __NOP();
+    if (R_SYSTEM->SCKSCR_b.CKSEL!=5) return;
+    SystemCoreClock=1000000000U;
+    R_MRMS->MRCPFB=1;
+    board_status.clock_stage=4;
 }
