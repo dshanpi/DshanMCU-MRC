@@ -22,6 +22,10 @@
 
 U17 AT24C16 的 2048 B 已恢复全 FF。测试前后 SHA256 均为 `d0ff1b294b5288d1ae1421eadf5b2d38a8752b76d472ff30bed9028e25b1c5b8`。空白 EEPROM 时 ESC 报 0x1800，需正式的设备标识和 SII 才能继续主站联调。仓库不自动改写 U17。
 
+## UF2 复测
+
+加入热复位时的 I²C 总线恢复后，已在 [五种 UF2 镜像](https://github.com/dshanpi/DshanMCU-MRC/blob/uf2/docs/results/uf2-variants.md) 上复核启动和全量回读。应用链接地址为 0x02010000。micro-ros 版在 [外设复测](https://github.com/dshanpi/DshanMCU-MRC/blob/uf2/docs/results/uf2-fixture.txt) 中再次通过 32 MiB SDRAM、双向 RS485、无负载 PWM 和 ADC 内部测试。J1 跨口仍失败。两个 PHY 在启动后数秒建立链路。串口启动时的 wire 和 DRAM 字段初值为零，须单独触发测试才更新。
+
 ## 调试变量
 
 在匹配的 ELF 上用 GDB 写入一次 `set var bus_request = 1`，等待 `buses.done` 等于命令号。重复同一命令前清零 done。测试 6 会占用板级任务约 14 秒。不要在生产总线或有负载的设备上运行诊断。

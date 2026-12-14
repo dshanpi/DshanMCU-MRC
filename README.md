@@ -4,6 +4,23 @@
 
 [两块板的原理图和位号图](hardware/v1.0/) · [板间连接表](docs/connector-pins.csv) · [实测结果和限制](docs/bringup.md) · [接口与接线](docs/interfaces.md) · [串口与测试日志](docs/results/)
 
+## 选择固件
+
+| 分支 | 用途 | V1.0 首板结果 |
+|---|---|---|
+| [main](https://github.com/dshanpi/DshanMCU-MRC/tree/main) | 100 MHz FreeRTOS 外设诊断 | UART2、USB CDC、六轴、SPI NOR、SDRAM、RS485、空载 PWM、ADC 原始数据 |
+| [uf2](https://github.com/dshanpi/DshanMCU-MRC/tree/uf2) | 板载 USB1 拖拽更新、五个应用的打包工具 | MRCBOOT 盘复制、程序校验、自动复位、DAPLink 全量回读，[五个版本实测](https://github.com/dshanpi/DshanMCU-MRC/blob/uf2/docs/results/uf2-variants.md) |
+| [micro-ros](https://github.com/dshanpi/DshanMCU-MRC/tree/micro-ros) | 保留诊断控制台，发 r 切换到 ROS 2 Jazzy | 心跳、IMU、5 V 名义值、三路电流及有效性共七个话题，Agent 重连通过 |
+| [dual-core](https://github.com/dshanpi/DshanMCU-MRC/tree/dual-core) | M85 FreeRTOS + M33 裸机 | 独立时钟实测约 1 GHz 和 250 MHz，六轴运算、共享内存应答及复核 |
+| [zephyr](https://github.com/dshanpi/DshanMCU-MRC/tree/zephyr) | Zephyr v4.4.0 板级移植 | 1 GHz M85、UART2、GPIO、硬件 IIC0、六轴及热复位后总线恢复 |
+| [px4](https://github.com/dshanpi/DshanMCU-MRC/tree/px4) | PX4 v1.16.0 传感器台架 | M85 运行惯性积分，USB CDC 向 Linux PX4 uORB 送数。板载完整飞控未移植，不能飞行 |
+
+**保留拖拽功能时**，首次按 [uf2 分支说明](https://github.com/dshanpi/DshanMCU-MRC/tree/uf2) 用 DAPLink 安装引导器。此后保持 MD 松开，按住底板 SW4 并短按核心板 RST，待 MRCBOOT 出现后复制一个按 0x02010000 链接的 MRC UF2 文件。实测通过调试器模拟 SW4 状态重入，实体按键流程待验证。日常调试建议选 micro-ros.uf2。
+
+**直接烧录时**，以下命令针对 main 分支，入口 0x02000000，会覆盖 UF2 引导器。切换分支须使用独立构建目录，避免复用上一个版本的对象或镜像。Zephyr 直接烧录必须使用其专用工具排除选项区和 OTP，禁止直接写入上游 zephyr.hex。各分支为独立应用，1 GHz 双核例程没有同时运行全部外设。
+
+**首板待复核**　U5 实测 EF4018、16 MiB，与图纸 W25Q256 不同。电源读数未校准，USB 供电时三路电流无效。J1 跨口 CAN、CAN FD 和 CANopen 子集曾通过，复测仍有通信错误。EtherCAT 仅验证双 PHY、临时 SII 加载和 ESC 过程 RAM，U17 已恢复空白。尚缺主站 OP/PDO、OLED 实物和电机带载验收。详见 [首板记录](docs/bringup.md)。
+
 ## 构建
 
 在 Ubuntu 24.04 上用 Arm GNU Toolchain 13.2.1 验证。脚本固定 CMSIS 6、Renesas FSP、FreeRTOS Kernel、micro_ros_arduino 和 TinyUSB 的 Git 提交。依赖按各自上游许可使用，下载需能访问 GitHub。
