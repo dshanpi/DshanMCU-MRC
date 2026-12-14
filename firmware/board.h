@@ -64,3 +64,5 @@ static inline bool gpio_read(unsigned port, unsigned pin)
 {
     return R_PFS->PORT[port].PIN[pin].PmnPFS_b.PIDR != 0;
 }
+void px4_stream(void);
+bool usb_send_imu(const uint8_t frame[60]);

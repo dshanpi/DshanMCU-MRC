@@ -1,0 +1,1 @@
+set(config_module_list_external mrc_imu PARENT_SCOPE)

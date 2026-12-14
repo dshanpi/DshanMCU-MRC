@@ -1,0 +1,2 @@
+1000 USB frames over 9921 ms. No CRC or sequence errors.
+Max absolute errors: 1.709e-10 rad, 1.861e-08 m/s

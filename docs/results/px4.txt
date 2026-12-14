@@ -1,0 +1,104 @@
+TOPIC: sensor_accel instance 0 #1
+ sensor_accel
+    timestamp: 878289918196 (0.006115 seconds ago)
+    timestamp_sample: 878289918186 (10 us before timestamp)
+    device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    x: -1.01008
+    y: -1.65732
+    z: -9.73800
+    temperature: 24.99000
+    error_count: 0
+    clip_counter: [0, 0, 0]
+    samples: 1
+
+
+TOPIC: sensor_accel instance 0 #2
+ sensor_accel
+    timestamp: 878289918196 (0.006793 seconds ago)
+    timestamp_sample: 878289918186 (10 us before timestamp)
+    device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    x: -1.01008
+    y: -1.65732
+    z: -9.73800
+    temperature: 24.99000
+    error_count: 0
+    clip_counter: [0, 0, 0]
+    samples: 1
+
+
+TOPIC: sensor_gyro instance 0 #1
+ sensor_gyro
+    timestamp: 878289937731 (0.002816 seconds ago)
+    timestamp_sample: 878289937721 (10 us before timestamp)
+    device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    x: 0.06260
+    y: 0.10399
+    z: 0.03787
+    temperature: 25.01000
+    error_count: 0
+    clip_counter: [0, 0, 0]
+    samples: 1
+
+
+TOPIC: sensor_gyro instance 0 #2
+ sensor_gyro
+    timestamp: 878289937731 (0.003526 seconds ago)
+    timestamp_sample: 878289937721 (10 us before timestamp)
+    device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    x: 0.06260
+    y: 0.10399
+    z: 0.03787
+    temperature: 25.01000
+    error_count: 0
+    clip_counter: [0, 0, 0]
+    samples: 1
+
+
+TOPIC: vehicle_imu instance 0 #1
+ vehicle_imu
+    timestamp: 878289946485 (0.009975 seconds ago)
+    timestamp_sample: 878289946475 (10 us before timestamp)
+    accel_device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    gyro_device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    delta_angle: [0.00056, 0.00093, 0.00034]
+    delta_velocity: [-0.00905, -0.01487, -0.08773]
+    delta_angle_dt: 9000
+    delta_velocity_dt: 9000
+    delta_angle_clipping: 0
+    delta_velocity_clipping: 0
+    accel_calibration_count: 0
+    gyro_calibration_count: 0
+
+
+TOPIC: vehicle_imu instance 0 #2
+ vehicle_imu
+    timestamp: 878289956759 (0.000458 seconds ago)
+    timestamp_sample: 878289956749 (10 us before timestamp)
+    accel_device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    gyro_device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    delta_angle: [0.00063, 0.00103, 0.00038]
+    delta_velocity: [-0.01010, -0.01652, -0.09748]
+    delta_angle_dt: 10000
+    delta_velocity_dt: 10000
+    delta_angle_clipping: 0
+    delta_velocity_clipping: 0
+    accel_calibration_count: 0
+    gyro_calibration_count: 0
+
+
+TOPIC: vehicle_imu instance 0 #3
+ vehicle_imu
+    timestamp: 878289956759 (0.000981 seconds ago)
+    timestamp_sample: 878289956749 (10 us before timestamp)
+    accel_device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    gyro_device_id: 16673301 (Type: 0xFE, SERIAL:2 (0x6A))
+    delta_angle: [0.00063, 0.00103, 0.00038]
+    delta_velocity: [-0.01010, -0.01652, -0.09748]
+    delta_angle_dt: 10000
+    delta_velocity_dt: 10000
+    delta_angle_clipping: 0
+    delta_velocity_clipping: 0
+    accel_calibration_count: 0
+    gyro_calibration_count: 0
+
+INFO  [mrc_imu] published=1000 span_ms=9920 crc_errors=0 sequence_gaps=0 accel=0 gyro=0 vehicle_imu=0

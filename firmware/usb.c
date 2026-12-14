@@ -25,7 +25,7 @@ uint8_t const *tud_descriptor_configuration_cb(uint8_t i) { return i?NULL:config
 uint16_t const *tud_descriptor_string_cb(uint8_t i,uint16_t lang)
 {
     (void)lang;
-    static const char *const strings[]={"","DShanMCU","RA8T2 V1.0 USB test","RA8T2-DEV-01","CDC echo"};
+    static const char *const strings[]={"","DShanMCU","RA8T2 V1.0 USB test","RA8T2-DEV-01","MRC IMU"};
     static uint16_t text[33];
     if (i>=sizeof strings/sizeof strings[0]) return NULL;
     unsigned n=1;
@@ -60,6 +60,16 @@ static bool usb_clock(void)
     (void)R_MSTP->MSTPCRB;
     return true;
 }
+static uint8_t queue[16][60];
+static volatile unsigned producer,consumer;
+bool usb_send_imu(const uint8_t frame[60])
+{
+    if (!usb_result.mounted || producer-consumer>=16) return false;
+    memcpy(queue[producer%16],frame,60);
+    __DMB();
+    ++producer;
+    return true;
+}
 void usb_task(void *arg)
 {
     (void)arg;
@@ -85,13 +95,14 @@ void usb_task(void *arg)
     for (;;) {
         dcd_int_handler(0);
         tud_task_ext(0,false);
-        usb_result.mounted=tud_mounted();
-        if (tud_cdc_available() && tud_cdc_write_available()>=64) {
-            uint8_t packet[64];
-            unsigned n=tud_cdc_read(packet,sizeof packet);
-            unsigned sent=tud_cdc_write(packet,n);
-            if (sent!=n) ++usb_result.short_writes;
+        usb_result.mounted=tud_cdc_connected();
+        if (!usb_result.mounted) consumer=producer;
+        if (consumer!=producer && tud_cdc_write_available()>=60) {
+            __DMB();
+            unsigned sent=tud_cdc_write(queue[consumer%16],60);
+            if (sent!=60) ++usb_result.short_writes;
             usb_result.echo_bytes+=sent;
+            ++consumer;
             tud_cdc_write_flush();
         }
         vTaskDelay(1);
