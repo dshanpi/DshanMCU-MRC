@@ -9,6 +9,8 @@
 #include <rmw_microros/rmw_microros.h>
 #include <std_msgs/msg/u_int32.h>
 #include <sensor_msgs/msg/imu.h>
+#include <std_msgs/msg/float32.h>
+#include <math.h>
 #include <uxr/client/profile/transport/custom/custom_transport.h>
 
 /* The pinned Jazzy archive uses newlib's earlier C-locale table pointer ABI. */
@@ -91,6 +93,24 @@ static bool publish_imu(rcl_publisher_t *pub)
     imu.linear_acceleration.z=a[2]*0.00980665;
     return rcl_publish(pub,&imu,NULL)==RCL_RET_OK;
 }
+/* Invalid ADC samples are represented by NaN. This is not a battery monitor. */
+static bool publish_power(rcl_publisher_t *pub)
+{
+    std_msgs__msg__UInt32 flags;
+    std_msgs__msg__Float32 sample[4];
+    taskENTER_CRITICAL();
+    flags.data=analog.invalid;
+    sample[0].data=(flags.data&64U)?NAN:analog.rail_mv*0.001f;
+    for (unsigned i=0;i<3;i++) {
+        int32_t current=analog.current_ma[i];
+        sample[i+1].data=current<0?NAN:current*0.001f;
+    }
+    taskEXIT_CRITICAL();
+    if (rcl_publish(pub,&flags,NULL)!=RCL_RET_OK) return false;
+    for (unsigned i=0;i<4;++i)
+        if (rcl_publish(pub+i+1,&sample[i],NULL)!=RCL_RET_OK) return false;
+    return true;
+}
 static void connected_session(void)
 {
     rcl_allocator_t allocator = rcl_get_default_allocator();
@@ -106,12 +126,27 @@ static void connected_session(void)
             rcl_publisher_t imu_pub=rcl_get_zero_initialized_publisher();
             bool has_imu=board_status.imu_ok && rclc_publisher_init_best_effort(&imu_pub,&node,
                 ROSIDL_GET_MSG_TYPE_SUPPORT(sensor_msgs,msg,Imu),"/ra8t2/imu/data_raw")==RCL_RET_OK;
+            static const char *const topics[]={
+                "/ra8t2/power/invalid","/ra8t2/power/rail5_v_nominal",
+                "/ra8t2/power/motor12_a","/ra8t2/power/motor34_a","/ra8t2/power/bus_a"
+            };
+            rcl_publisher_t power[5]={0};
+            unsigned count=0;
+            while (count<5) {
+                const rosidl_message_type_support_t *type=count?
+                    ROSIDL_GET_MSG_TYPE_SUPPORT(std_msgs,msg,Float32):
+                    ROSIDL_GET_MSG_TYPE_SUPPORT(std_msgs,msg,UInt32);
+                if (rclc_publisher_init_best_effort(&power[count],&node,type,topics[count])!=RCL_RET_OK)
+                    break;
+                count++;
+            }
             (void)rmw_uros_sync_session(250);
             board_status.ros_online = 1;
             uint32_t last=0;
             do {
                 std_msgs__msg__UInt32 msg = {.data = board_status.heartbeat};
                 if (rcl_publish(&pub,&msg,NULL) != RCL_RET_OK) break;
+                if (count==5 && !publish_power(power)) break;
                 ++board_status.published;
                 if (has_imu && board_status.imu_samples!=last) {
                     last=board_status.imu_samples;
@@ -120,6 +155,10 @@ static void connected_session(void)
                 vTaskDelay(pdMS_TO_TICKS(1000));
             } while (rmw_uros_ping_agent(150,1) == RMW_RET_OK);
             board_status.ros_online = 0;
+            while (count) {
+                rcl_ret_t rc=rcl_publisher_fini(&power[--count],&node);
+                (void)rc;
+            }
             if (has_imu) {
                 rcl_ret_t rc=rcl_publisher_fini(&imu_pub,&node);
                 (void)rc;

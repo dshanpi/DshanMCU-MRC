@@ -54,16 +54,21 @@ def subscribe():
 timeout 18 python3 -c "
 import rclpy
 from rclpy.qos import qos_profile_sensor_data
-from std_msgs.msg import UInt32
+from std_msgs.msg import UInt32,Float32
 from sensor_msgs.msg import Imu
 rclpy.init()
 n=rclpy.create_node(\\\"ra8t2_test\\\")
 samples=[]
 imu=[]
+power=[[] for _ in range(5)]
+keys=[\\\"invalid\\\",\\\"rail5_v_nominal\\\",\\\"motor12_a\\\",\\\"motor34_a\\\",\\\"bus_a\\\"]
+rails=[n.create_subscription(Float32 if i else UInt32,\\\"/ra8t2/power/\\\"+key,power[i].append,qos_profile_sensor_data) for i,key in enumerate(keys)]
 sub=n.create_subscription(UInt32,\\\"/ra8t2/heartbeat\\\",lambda msg: samples.append(msg.data),qos_profile_sensor_data)
 imu_sub=n.create_subscription(Imu,\\\"/ra8t2/imu/data_raw\\\",imu.append,qos_profile_sensor_data)
-while len(samples)<3 or len(imu)<2: rclpy.spin_once(n,timeout_sec=1)
+while len(samples)<3 or len(imu)<2 or not all(power): rclpy.spin_once(n,timeout_sec=1)
 for v in samples: print(\\\"data:\\\",v)
+for i,key in enumerate(keys): print(key,power[i][-1].data)
+assert power[1][-1].data>0
 for m in imu[:2]:
     print(m.header.frame_id,m.header.stamp,m.linear_acceleration,m.angular_velocity)
     assert m.header.frame_id==\\\"imu_link\\\" and m.orientation_covariance[0]==-1

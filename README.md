@@ -1,3 +1,19 @@
+# micro-ROS · ROS 2 Jazzy 实板节点
+
+本分支扩展主分支的 UART2 节点。按下文编译和烧录，发送小写 r 后启动串口 Agent。节点使用 best effort，约每秒发布一次。除了心跳和 IMU，还能订阅以下电源信息。
+
+| /ra8t2/power/ 下的话题 | 类型及含义 |
+|---|---|
+| invalid | UInt32。位 0、1、4、6 分别指示两组电机电流、母线电流和 5 V 通道异常，位 31 表示内部参考检查异常 |
+| rail5_v_nominal | Float32，名义参考换算的 V 数值，未校准 |
+| motor12_a、motor34_a、bus_a | Float32，单位 A。ADC 无效时发送 NaN，接收端须检查有效性 |
+
+首板串口实测见 [两轮订阅日志](docs/results/ros-power.txt)。重启 Agent 前后的心跳序列分别为 65、69、73 和 112、116、120，IMU 时间戳递增，三路电流均为 NaN。未通过 5 V 反推电池电量。
+
+Windows 连接探针、Linux 运行 Docker 的用户可额外安装 paramiko，预先核实 SSH 主机密钥，配置 socat、可非交互调用的 sudo docker、家目录下的 ra8t2/build 以及带 rclpy 的 Jazzy Agent 镜像。执行 `python tools/ros_hardware.py COM81 --host HOST --user USER --reconnect` 验证端到端和重连。脚本通过 SSH 和 PTY 转发串口，测试容器禁用外部网络。Linux 直连无需此工具。
+
+---
+
 # DShanMCU-MRC · Micro ROS Center RA8T2
 
 适用于 DShanMCU-MRC V1.0 主板和 R7KA8T2LFLCAC 核心板。主分支提供 Cortex-M85 上的 FreeRTOS 板级诊断固件、micro-ROS 串口节点和 USBToolBox V2 / DAPLink 工具。首板验证以 USB 单独供电、无电机和舵机为条件。
